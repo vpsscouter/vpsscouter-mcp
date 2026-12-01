@@ -8,10 +8,15 @@ Compare VPS hosting plans by price, specs, and server location. See renewal rate
 
 | Tool | What it returns |
 | --- | --- |
-| `find_cheapest_vps` | Plans filtered by RAM, vCPU, storage, budget, location, or billing term. |
-| `get_provider_plans` | Plans from a provider. |
-| `price_changes` | Changes in advertised plans and prices. |
-| `vps_price_index` | VPS price index data. |
+| `list_providers` | Tracked providers with canonical slugs, plan counts, and provider pages. Use a slug in `get_provider_plans` or `compare_providers`. |
+| `find_cheapest_vps` | Plans that meet your hardware, budget, location, or billing filters, ranked by average monthly cost over two years. |
+| `get_provider_plans` | The tracked VPS lineup, billing terms, renewal prices, specs, and data centers for one provider. |
+| `compare_providers` | A side-by-side comparison of two providers, including entry prices, median costs, and cheapest plans by RAM size. |
+| `recommend_vps_for_use_case` | Suggested specs and fitting plans for a workload such as WordPress, n8n, or Coolify. |
+| `price_changes` | Recorded price increases and cuts for individual plans, newest first. |
+| `vps_price_index` | Market and provider pricing medians per GB of RAM and per vCPU, with quarterly findings. |
+
+See the [live MCP documentation](https://vpsscouter.com/mcp-server#tools-heading) for tool parameters and setup examples.
 
 ## Claude Desktop
 
