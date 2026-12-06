@@ -12,7 +12,7 @@ Compare VPS hosting plans by price, specs, and server location. See renewal rate
 | `find_cheapest_vps` | Plans that meet your hardware, budget, location, or billing filters, ranked by average monthly cost over two years. |
 | `get_provider_plans` | The tracked VPS lineup, billing terms, renewal prices, specs, and data centers for one provider. |
 | `compare_providers` | A side-by-side comparison of two providers, including entry prices, median costs, and cheapest plans by RAM size. |
-| `recommend_vps_for_use_case` | Suggested specs and fitting plans for a workload such as WordPress, n8n, or Coolify. |
+| `recommend_vps_for_use_case` | Suggested specs and fitting plans for workloads such as WordPress, n8n, Coolify, Open WebUI, WooCommerce, and PocketBase. |
 | `price_changes` | Recorded price increases and cuts for individual plans, newest first. |
 | `vps_price_index` | Market and provider pricing medians per GB of RAM and per vCPU, with quarterly findings. |
 
@@ -71,9 +71,25 @@ In versions that use the Windsurf Cascade MCP configuration, open the raw MCP co
 }
 ```
 
-For Devin Local, use the Cursor JSON shape above with `url` in `.devin/mcp_config.json` for the project or `~/.config/devin/mcp_config.json` for your user.
+For Devin Local, use the Cursor JSON shape above with `url` in `.devin/mcp_config.json` for the project or `~/.devin/mcp_config.json` for your user.
 
 [Devin Local MCP configuration](https://docs.devin.ai/cli/extensibility/mcp/configuration)
+
+## npm packages
+
+Use [`@vpsscouter/mcp`](https://www.npmjs.com/package/@vpsscouter/mcp) as a stdio bridge for MCP clients that launch a local process. Set the command to `npx` and the arguments to `-y @vpsscouter/mcp`.
+
+Use [`@vpsscouter/cli`](https://www.npmjs.com/package/@vpsscouter/cli) from a terminal with Node.js 20 or later.
+
+```bash
+npx -y @vpsscouter/cli cheapest --ram 4 --eu --monthly
+npx -y @vpsscouter/cli provider hetzner
+npx -y @vpsscouter/cli use-case open-webui
+npx -y @vpsscouter/cli use-case woocommerce
+npx -y @vpsscouter/cli use-case pocketbase
+```
+
+Version `1.0.2` displays active discounts and coupon codes when available, and links to VPS Scouter plan pages for editorial picks.
 
 ## Try it
 
