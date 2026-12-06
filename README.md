@@ -71,7 +71,7 @@ In versions that use the Windsurf Cascade MCP configuration, open the raw MCP co
 }
 ```
 
-For Devin Local, use the Cursor JSON shape above with `url` in `.devin/mcp_config.json` for the project or `~/.devin/mcp_config.json` for your user.
+For Devin Local, use the Cursor JSON shape above with `url` in `.devin/mcp_config.json` for the project or `~/.config/devin/mcp_config.json` for your user.
 
 [Devin Local MCP configuration](https://docs.devin.ai/cli/extensibility/mcp/configuration)
 
