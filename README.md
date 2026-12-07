@@ -79,7 +79,7 @@ For Devin Local, use the Cursor JSON shape above with `url` in `.devin/mcp_confi
 
 Use [`@vpsscouter/mcp`](https://www.npmjs.com/package/@vpsscouter/mcp) as a stdio bridge for MCP clients that launch a local process. Set the command to `npx` and the arguments to `-y @vpsscouter/mcp`.
 
-Use [`@vpsscouter/cli`](https://www.npmjs.com/package/@vpsscouter/cli) from a terminal with Node.js 20 or later.
+Use [`@vpsscouter/cli`](https://www.npmjs.com/package/@vpsscouter/cli) from a terminal with Node.js 20 or later (see the [VPS Scouter CLI documentation](https://vpsscouter.com/cli)).
 
 ```bash
 npx -y @vpsscouter/cli cheapest --ram 4 --eu --monthly
@@ -96,3 +96,11 @@ Version `1.0.2` displays active discounts and coupon codes when available, and l
 > Find VPS plans with at least 4 GB RAM and 2 vCPUs. Include the advertised billing term, renewal price when available, and provider source link.
 
 Check the source date before comparing prices. The [CSV and JSON mirror](https://github.com/vpsscouter/vps-price-data) provides downloadable copies under CC BY 4.0.
+
+## REST API & developer docs
+
+- [VPS Scouter API documentation](https://vpsscouter.com/developers) — free, keyless REST API (`/api/v1`) with JSON endpoints, RFC 9457 problem details and rate limit headers
+- [OpenAPI 3.1 specification](https://vpsscouter.com/data/openapi.json)
+- [VPS Scouter MCP server docs](https://vpsscouter.com/mcp-server)
+- [VPS Scouter CLI docs](https://vpsscouter.com/cli)
+- [Open VPS price data (CSV & JSON)](https://vpsscouter.com/data)
