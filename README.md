@@ -8,8 +8,8 @@ Compare VPS hosting plans by price, specs, and server location. See renewal rate
 
 | Tool | What it returns |
 | --- | --- |
-| `list_providers` | Tracked providers with canonical slugs, plan counts, and provider pages. Use a slug in `get_provider_plans` or `compare_providers`. |
-| `find_cheapest_vps` | Plans that meet your hardware, budget, location, or billing filters, ranked by average monthly cost over two years. |
+| `list_providers` | Tracked providers with canonical slugs, managed flags, plan counts, and provider pages. Use a slug in `get_provider_plans` or `compare_providers`. |
+| `find_cheapest_vps` | Self-managed Linux plans by default, or managed (`managed: true`) and Windows (`windows: true`) plans that meet your filters, ranked by average monthly cost over two years. |
 | `get_provider_plans` | The tracked VPS lineup, billing terms, renewal prices, specs, and data centers for one provider. |
 | `compare_providers` | A side-by-side comparison of two providers, including entry prices, median costs, and cheapest plans by RAM size. |
 | `recommend_vps_for_use_case` | Suggested specs and fitting plans for workloads such as WordPress, n8n, Coolify, Open WebUI, WooCommerce, and PocketBase. |
@@ -83,13 +83,14 @@ Use [`@vpsscouter/cli`](https://www.npmjs.com/package/@vpsscouter/cli) from a te
 
 ```bash
 npx -y @vpsscouter/cli cheapest --ram 4 --eu --monthly
+npx -y @vpsscouter/cli cheapest --ram 4 --managed
 npx -y @vpsscouter/cli provider hetzner
 npx -y @vpsscouter/cli use-case open-webui
 npx -y @vpsscouter/cli use-case woocommerce
 npx -y @vpsscouter/cli use-case pocketbase
 ```
 
-Version `1.0.2` displays active discounts and coupon codes when available, and links to VPS Scouter plan pages for editorial picks.
+Version `1.0.4` adds `--managed` filtering alongside `--windows`, displays active discounts and coupon codes when available, and links to VPS Scouter plan pages for editorial picks.
 
 ## Try it
 
@@ -103,4 +104,5 @@ Check the source date before comparing prices. The [CSV and JSON mirror](https:/
 - [OpenAPI 3.1 specification](https://vpsscouter.com/data/openapi.json)
 - [VPS Scouter MCP server docs](https://vpsscouter.com/mcp-server)
 - [VPS Scouter CLI docs](https://vpsscouter.com/cli)
+- [Managed VPS hosting compared](https://vpsscouter.com/managed-vps)
 - [Open VPS price data (CSV & JSON)](https://vpsscouter.com/data)
