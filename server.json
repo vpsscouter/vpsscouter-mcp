@@ -1,0 +1,21 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.vpsscouter/vps-scouter",
+  "title": "VPS Scouter — Live VPS Hosting Prices, Renewals & Comparisons",
+  "description": "Live VPS prices, 2-year renewal costs, comparisons & price index across 41 providers. No key.",
+  "version": "1.1.1",
+  "websiteUrl": "https://vpsscouter.com/mcp-server",
+  "icons": [
+    {
+      "src": "https://vpsscouter.com/logo.png",
+      "mimeType": "image/png",
+      "sizes": ["512x512"]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://vpsscouter.com/mcp"
+    }
+  ]
+}

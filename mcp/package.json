@@ -1,0 +1,53 @@
+{
+  "name": "@vpsscouter/mcp",
+  "version": "1.0.4",
+  "description": "Zero-dependency MCP stdio bridge and CLI for VPS Scouter — query live VPS prices, 2-year renewal costs, provider comparisons and price changes across 40+ hosts.",
+  "type": "module",
+  "license": "MIT",
+  "author": "VPS Scouter <support@techbybuild.com> (https://vpsscouter.com)",
+  "homepage": "https://vpsscouter.com/mcp-server",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vpsscouter/vpsscouter-mcp.git"
+  },
+  "bugs": {
+    "url": "https://vpsscouter.com/contact",
+    "email": "support@techbybuild.com"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "mcp-server",
+    "vps",
+    "vps-hosting",
+    "cloud-pricing",
+    "hetzner",
+    "digitalocean",
+    "ovhcloud",
+    "netcup",
+    "contabo",
+    "vultr",
+    "cli",
+    "claude",
+    "chatgpt",
+    "cursor",
+    "vpsscouter"
+  ],
+  "bin": {
+    "vpsscouter-mcp": "./bin/cli.mjs",
+    "vpsscouter": "./bin/cli.mjs"
+  },
+  "exports": {
+    ".": "./src/bridge.mjs"
+  },
+  "files": ["bin", "src", "README.md", "LICENSE"],
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  }
+}

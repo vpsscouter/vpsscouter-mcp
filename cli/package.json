@@ -1,0 +1,27 @@
+{
+  "name": "@vpsscouter/cli",
+  "version": "1.0.4",
+  "description": "Find and compare live VPS prices, renewal costs and price changes from your terminal.",
+  "type": "module",
+  "license": "MIT",
+  "author": "VPS Scouter <support@techbybuild.com> (https://vpsscouter.com)",
+  "homepage": "https://vpsscouter.com/cli",
+  "bugs": {
+    "url": "https://vpsscouter.com/contact"
+  },
+  "keywords": ["cli", "vps", "vps-hosting", "cloud-pricing", "vpsscouter"],
+  "bin": {
+    "vpsscouter-cli": "./bin/vpsscouter-cli.mjs"
+  },
+  "files": ["bin"],
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "dependencies": {
+    "@vpsscouter/mcp": "1.0.4"
+  }
+}
