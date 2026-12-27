@@ -1,8 +1,15 @@
 import { createInterface } from "node:readline"
+import { handleMessage, PACKAGE_VERSION } from "./server.mjs"
+import { readData, toolUrl } from "./rest.mjs"
 import { parseArgs } from "node:util"
 
+/**
+ * @typedef {{endpoint?: string, fetchImpl?: typeof fetch}} RequestOptions
+ * @typedef {{write(text: string): void}} Writer
+ * @typedef {RequestOptions & {output?: Writer, error?: Writer}} CliOptions
+ */
 export const DEFAULT_ENDPOINT = "https://vpsscouter.com/mcp"
-export const PACKAGE_VERSION = "1.0.4"
+export { PACKAGE_VERSION }
 
 /**
  * Forward one raw JSON-RPC 2.0 message to the remote Streamable HTTP MCP endpoint.
@@ -27,11 +34,12 @@ export async function forwardRpc(payload, { endpoint = DEFAULT_ENDPOINT, fetchIm
 }
 
 /**
- * Stdio <-> Streamable HTTP MCP bridge.
+ * @param {CliOptions & {input?: NodeJS.ReadableStream}} [options]
+ * Local stdio server with optional legacy HTTP forwarding.
  * Reads newline-delimited JSON-RPC messages from input and writes JSON-RPC responses to output.
  */
 export async function runStdioBridge({
-  endpoint = DEFAULT_ENDPOINT,
+  endpoint,
   input = process.stdin,
   output = process.stdout,
   error = process.stderr,
@@ -51,7 +59,7 @@ export async function runStdioBridge({
       return
     }
     try {
-      const reply = await forwardRpc(message, { endpoint, fetchImpl })
+      const reply = endpoint ? await forwardRpc(message, { endpoint, fetchImpl }) : await handleMessage(message, fetchImpl)
       if (reply !== null) output.write(`${JSON.stringify(reply)}\n`)
     } catch (err) {
       const id = message && typeof message === "object" && "id" in message ? message.id : undefined
@@ -76,8 +84,17 @@ export async function runStdioBridge({
   await Promise.all(pending)
 }
 
-/** Invoke one named tool on the remote VPS Scouter MCP server and return its parsed JSON payload. */
-export async function callTool(name, args = {}, { endpoint = DEFAULT_ENDPOINT, fetchImpl = fetch } = {}) {
+/**
+ * Invoke one named tool locally or at an explicit MCP endpoint.
+ * @param {string} name
+ * @param {object} [args]
+ * @param {RequestOptions} [options]
+ */
+export async function callTool(name, args = {}, { endpoint, fetchImpl = fetch } = {}) {
+  if (!endpoint) {
+    const defined = Object.fromEntries(Object.entries(args).filter(([, value]) => value !== undefined))
+    return readData(toolUrl(name, defined), fetchImpl)
+  }
   const reply = await forwardRpc(
     { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } },
     { endpoint, fetchImpl }
@@ -112,17 +129,25 @@ function renderTable(headers, rows, rightCols = new Set()) {
   return [line(headers), widths.map((w) => "-".repeat(w)).join("  "), ...rows.map(line)].join("\n")
 }
 
-function numArg(value) {
+function numArg(opts, flag) {
+  const value = opts[flag]
   if (value === undefined) return undefined
   const parsed = Number(value)
-  return Number.isFinite(parsed) ? parsed : undefined
+  if (!value.trim() || !Number.isFinite(parsed)) throw new Error(`Invalid --${flag}: expected a number`)
+  if (flag === "limit" && (!Number.isInteger(parsed) || parsed < 1 || parsed > 25)) {
+    throw new Error("Invalid --limit: expected an integer from 1 to 25")
+  }
+  if (flag === "days" && (!Number.isSafeInteger(parsed) || parsed < 1)) {
+    throw new Error("Invalid --days: expected a positive integer")
+  }
+  return parsed
 }
 
-const HELP = `VPS Scouter MCP stdio bridge & CLI (v${PACKAGE_VERSION})
+const HELP = `VPS Scouter MCP stdio server & CLI (v${PACKAGE_VERSION})
 Live VPS prices from 40+ providers, updated weekly (https://vpsscouter.com)
 
 Usage:
-  npx -y @vpsscouter/mcp                     Start MCP stdio bridge -> https://vpsscouter.com/mcp
+  npx -y @vpsscouter/mcp                     Start MCP stdio server
   npx -y @vpsscouter/mcp cheapest [options]  Find the cheapest VPS plans (by 2-year average cost)
   npx -y @vpsscouter/mcp provider <slug>     List all tracked plans for one provider
   npx -y @vpsscouter/mcp compare <a> <b>     Compare two providers head to head
@@ -161,9 +186,13 @@ Examples:
   npx -y @vpsscouter/mcp index
 `
 
+/**
+ * @param {string[]} argv
+ * @param {CliOptions} [options]
+ */
 export async function runCli(
   argv,
-  { endpoint = DEFAULT_ENDPOINT, output = process.stdout, error = process.stderr, fetchImpl = fetch } = {}
+  { endpoint, output = process.stdout, error = process.stderr, fetchImpl = fetch } = {}
 ) {
   const [command, ...rest] = argv
   if (!command || command === "-h" || command === "--help" || command === "help") {
@@ -214,33 +243,32 @@ export async function runCli(
   const pos = parsed.positionals
   const callOpts = { endpoint, fetchImpl }
 
+  function printJsonOrError(data) {
+    if (opts.json) output.write(`${JSON.stringify(data, null, 2)}\n`)
+    else error.write(`${data.error}\n`)
+    return data.error ? 1 : 0
+  }
+
   try {
     let data
     switch (command) {
       case "cheapest": {
         const location = opts.location ?? (opts.eu ? "europe" : opts.us ? "us" : undefined)
         const args = {
-          ...(numArg(opts.ram) !== undefined && { min_ram_gb: numArg(opts.ram) }),
-          ...(numArg(opts.cpu) !== undefined && { min_vcpu: numArg(opts.cpu) }),
-          ...(numArg(opts.storage) !== undefined && { min_storage_gb: numArg(opts.storage) }),
-          ...(numArg(opts["max-price"]) !== undefined && { max_price_usd_month: numArg(opts["max-price"]) }),
+          min_ram_gb: numArg(opts, "ram"),
+          min_vcpu: numArg(opts, "cpu"),
+          min_storage_gb: numArg(opts, "storage"),
+          max_price_usd_month: numArg(opts, "max-price"),
           ...(location && { location }),
           ...(opts.monthly && { billed_monthly: true }),
           ...(opts.nvme && { nvme: true }),
           ...(opts.unlimited && { unlimited_bandwidth: true }),
           ...(opts.windows && { windows: true }),
           ...(opts.managed && { managed: true }),
-          ...(numArg(opts.limit) !== undefined && { limit: numArg(opts.limit) }),
+          limit: numArg(opts, "limit"),
         }
         data = await callTool("find_cheapest_vps", args, callOpts)
-        if (opts.json) {
-          output.write(`${JSON.stringify(data, null, 2)}\n`)
-          return data.error ? 1 : 0
-        }
-        if (data.error) {
-          error.write(`${data.error}\n`)
-          return 1
-        }
+        if (opts.json || data.error) return printJsonOrError(data)
         const plans = data.plans ?? []
         const hasDeals = plans.some((p) => formatDeal(p))
         const headers = hasDeals
@@ -270,14 +298,7 @@ export async function runCli(
           return 1
         }
         data = await callTool("get_provider_plans", { provider: slug }, callOpts)
-        if (opts.json) {
-          output.write(`${JSON.stringify(data, null, 2)}\n`)
-          return data.error ? 1 : 0
-        }
-        if (data.error) {
-          error.write(`${data.error}\n`)
-          return 1
-        }
+        if (opts.json || data.error) return printJsonOrError(data)
         const plans = data.plans ?? []
         const rows = plans.map((p) => [
           p.plan,
@@ -285,7 +306,7 @@ export async function runCli(
           `${p.vcpu} vCPU`,
           `${p.storage_gb} GB ${String(p.storage_type ?? "").toUpperCase()}`,
           `${usd(p.price_usd_month)}/mo`,
-          p.renewal_usd_month ? `${usd(p.renewal_usd_month)}/mo` : "same",
+          typeof p.renewal_usd_month === "number" ? `${usd(p.renewal_usd_month)}/mo` : "unknown",
         ])
         output.write(`${data.provider} (${plans.length} plans)\n\n`)
         output.write(
@@ -304,14 +325,7 @@ export async function runCli(
           return 1
         }
         data = await callTool("compare_providers", { provider_a: a, provider_b: b }, callOpts)
-        if (opts.json) {
-          output.write(`${JSON.stringify(data, null, 2)}\n`)
-          return data.error ? 1 : 0
-        }
-        if (data.error) {
-          error.write(`${data.error}\n`)
-          return 1
-        }
+        if (opts.json || data.error) return printJsonOrError(data)
         output.write(`${(data.verdict ?? []).join("\n")}\n\n`)
         const [left, right] = data.providers ?? []
         if (left && right) {
@@ -334,17 +348,10 @@ export async function runCli(
         }
         const args = {
           use_case: slug,
-          ...(numArg(opts.limit) !== undefined && { limit: numArg(opts.limit) }),
+          limit: numArg(opts, "limit"),
         }
         data = await callTool("recommend_vps_for_use_case", args, callOpts)
-        if (opts.json) {
-          output.write(`${JSON.stringify(data, null, 2)}\n`)
-          return data.error ? 1 : 0
-        }
-        if (data.error) {
-          error.write(`${data.error}\n`)
-          return 1
-        }
+        if (opts.json || data.error) return printJsonOrError(data)
         output.write(`VPS for ${data.use_case}\n`)
         output.write(
           `Recommended: ${data.recommended_specs.vcpu} vCPU, ${data.recommended_specs.ram_gb} GB RAM, ${data.recommended_specs.storage_gb} GB disk${data.recommended_specs.nvme_required ? " (NVMe)" : ""}\n`
@@ -381,13 +388,10 @@ export async function runCli(
       case "changes": {
         const args = {
           ...(opts.provider && { provider: opts.provider }),
-          ...(numArg(opts.days) !== undefined && { days: numArg(opts.days) }),
+          days: numArg(opts, "days"),
         }
         data = await callTool("price_changes", args, callOpts)
-        if (opts.json) {
-          output.write(`${JSON.stringify(data, null, 2)}\n`)
-          return 0
-        }
+        if (opts.json || data.error) return printJsonOrError(data)
         const rows = (data.changes ?? []).slice(0, 20).map((c) => {
           const delta =
             c.before_usd_month > 0
@@ -408,10 +412,7 @@ export async function runCli(
 
       case "index": {
         data = await callTool("vps_price_index", {}, callOpts)
-        if (opts.json) {
-          output.write(`${JSON.stringify(data, null, 2)}\n`)
-          return 0
-        }
+        if (opts.json || data.error) return printJsonOrError(data)
         output.write(
           `VPS Scouter Price Index (${data.plans} plans across ${data.providers} providers)\n` +
             `Median per GB RAM: ${usd(data.median_usd_per_gb_ram)}/mo · Median per vCPU: ${usd(data.median_usd_per_vcpu)}/mo\n\n`

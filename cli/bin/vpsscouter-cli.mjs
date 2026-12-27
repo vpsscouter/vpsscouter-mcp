@@ -3,7 +3,7 @@ import { createRequire } from "node:module"
 import { runCli } from "@vpsscouter/mcp"
 
 const HELP_TITLE = /^.*\n/
-const STDIO_USAGE = /^.*Start MCP stdio bridge.*\n/m
+const STDIO_USAGE = /^.*Start MCP stdio server.*\n/m
 
 const require = createRequire(import.meta.url)
 const args = process.argv.slice(2)

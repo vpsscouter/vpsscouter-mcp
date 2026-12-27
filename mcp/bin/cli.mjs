@@ -2,7 +2,7 @@
 import { runCli, runStdioBridge } from "../src/bridge.mjs"
 
 const args = process.argv.slice(2)
-const endpoint = process.env.VPSSCOUTER_MCP_URL || "https://vpsscouter.com/mcp"
+const endpoint = process.env.VPSSCOUTER_MCP_URL
 
 if (args.length === 0 || args[0] === "stdio") {
   await runStdioBridge({ endpoint })

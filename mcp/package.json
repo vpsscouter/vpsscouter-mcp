@@ -1,7 +1,7 @@
 {
   "name": "@vpsscouter/mcp",
-  "version": "1.0.4",
-  "description": "Zero-dependency MCP stdio bridge and CLI for VPS Scouter — query live VPS prices, 2-year renewal costs, provider comparisons and price changes across 40+ hosts.",
+  "version": "1.1.0",
+  "description": "Zero-dependency MCP stdio server and CLI for VPS Scouter — query live VPS prices, 2-year renewal costs, provider comparisons and price changes across 40+ hosts.",
   "type": "module",
   "license": "MIT",
   "author": "VPS Scouter <support@techbybuild.com> (https://vpsscouter.com)",

@@ -2,7 +2,19 @@
 
 Compare VPS hosting plans by price, specs, and server location. See renewal rates and find a plan that fits your budget.
 
-[VPS Scouter](https://vpsscouter.com) offers a public, read-only Model Context Protocol server for its [open VPS price data](https://vpsscouter.com/data). Use **`https://vpsscouter.com/mcp`** with **Streamable HTTP**. The server requires no API key or login.
+## Run the local stdio server
+
+From this repository root with Node.js 20 or later, run
+
+```sh
+node mcp/bin/cli.mjs
+```
+
+No install, build, account or API key is required. The process waits for newline-delimited MCP JSON-RPC on stdin. For an MCP client, use `node` with the absolute path to [the entry point](mcp/bin/cli.mjs), or run `npx -y @vpsscouter/mcp`. For Docker, run `docker build -t vpsscouter-mcp .` and `docker run --rm -i vpsscouter-mcp`.
+
+[The server](mcp/src/server.mjs) handles initialization, ping and [tool discovery](mcp/src/tools.mjs) offline. [Local handlers](mcp/src/rest.mjs) validate arguments and issue one read-only GET per valid call to the [public REST API](https://vpsscouter.com/developers). Only the relevant path and query parameters go to the API. Live results require internet access and are subject to API rate limits. Run the offline suite with `npm --prefix mcp test`.
+
+Clients with Streamable HTTP support can also connect to the hosted server at `https://vpsscouter.com/mcp`. Leave `VPSSCOUTER_MCP_URL` unset for local operation. Setting it explicitly selects legacy MCP forwarding.
 
 ## Tools
 
@@ -77,7 +89,7 @@ For Devin Local, use the Cursor JSON shape above with `url` in `.devin/mcp_confi
 
 ## npm packages
 
-Use [`@vpsscouter/mcp`](https://www.npmjs.com/package/@vpsscouter/mcp) as a stdio bridge for MCP clients that launch a local process. Set the command to `npx` and the arguments to `-y @vpsscouter/mcp`.
+Use [`@vpsscouter/mcp`](https://www.npmjs.com/package/@vpsscouter/mcp) as a local stdio server for MCP clients that launch a local process. Set the command to `npx` and the arguments to `-y @vpsscouter/mcp`.
 
 Use [`@vpsscouter/cli`](https://www.npmjs.com/package/@vpsscouter/cli) from a terminal with Node.js 20 or later (see the [VPS Scouter CLI documentation](https://vpsscouter.com/cli)).
 
@@ -90,7 +102,7 @@ npx -y @vpsscouter/cli use-case woocommerce
 npx -y @vpsscouter/cli use-case pocketbase
 ```
 
-Version `1.0.4` adds `--managed` filtering alongside `--windows`, displays active discounts and coupon codes when available, and links to VPS Scouter plan pages for editorial picks.
+The CLI supports `--managed` and `--windows` filters, displays active discounts and coupon codes when available, and links to VPS Scouter plan pages for editorial picks.
 
 ## Try it
 

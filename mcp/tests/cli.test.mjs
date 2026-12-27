@@ -1,7 +1,11 @@
 import assert from "node:assert/strict"
 import { PassThrough } from "node:stream"
 import test from "node:test"
-import { runCli, runStdioBridge } from "../src/bridge.mjs"
+import { DEFAULT_ENDPOINT, runCli as cli, runStdioBridge as bridge } from "../src/bridge.mjs"
+
+// Exercise the explicit HTTP endpoint compatibility mode.
+const runCli = (args, options) => cli(args, {endpoint: DEFAULT_ENDPOINT, ...options})
+const runStdioBridge = options => bridge({endpoint: DEFAULT_ENDPOINT, ...options})
 
 function mockFetch(handler) {
   return async (_url, init) => {
@@ -227,3 +231,65 @@ test("CLI cheapest --managed forwards managed flag", async () => {
   assert.equal(text.includes("ScalaHosting Build #1"), true)
   assert.equal(text.includes("https://vpsscouter.com/managed-vps"), true)
 })
+
+test("CLI rejects invalid numbers before sending a broader request", async () => {
+  for (const [command, flag, value] of [
+    [["cheapest"], "--ram", " "],
+    [["cheapest"], "--cpu", "two"],
+    [["cheapest"], "--storage", "Infinity"],
+    [["cheapest"], "--max-price", "abc"],
+    [["cheapest"], "--limit", "26"],
+    [["use-case", "n8n"], "--limit", "1.5"],
+    [["changes"], "--days", ""],
+  ]) {
+    let calls = 0
+    const errors = []
+    const code = await runCli([...command, flag, value], {
+      fetchImpl: mockFetch(() => {
+        calls++
+        return null
+      }),
+      error: { write: (s) => errors.push(s) },
+      output: { write: () => assert.fail("Unexpected CLI output") },
+    })
+    assert.equal(calls, 0, flag)
+    assert.equal(code, 1)
+    assert.ok(errors.join("").includes(flag))
+  }
+})
+
+test("CLI provider distinguishes missing and zero renewal prices", async () => {
+  const plans = [
+    { plan: "Missing", renewal_usd_month: null },
+    { plan: "Zero", renewal_usd_month: 0 },
+    { plan: "Published", renewal_usd_month: 9.5 },
+  ]
+  const out = []
+  const code = await runCli(["provider", "example"], {
+    fetchImpl: mockFetch(() => ({ result: { structuredContent: { plans } } })),
+    output: { write: (s) => out.push(s) },
+  })
+  assert.equal(code, 0)
+  assert.match(out.join(""), /^Missing.*unknown$/m)
+  assert.match(out.join(""), /^Zero.*\$0\.00\/mo$/m)
+  assert.match(out.join(""), /^Published.*\$9\.50\/mo$/m)
+})
+
+for (const command of ["changes", "index"]) {
+  test(`CLI ${command} propagates structured errors in text and JSON modes`, async () => {
+    const data = { error: "No data available", code: "unavailable" }
+    for (const json of [false, true]) {
+      const out = []
+      const errors = []
+      const code = await runCli(json ? [command, "--json"] : [command], {
+        fetchImpl: mockFetch(() => ({ result: { structuredContent: data } })),
+        output: { write: (s) => out.push(s) },
+        error: { write: (s) => errors.push(s) },
+      })
+      assert.equal(code, 1)
+      if (json) assert.deepEqual(JSON.parse(out.join("")), data)
+      else assert.equal(out.join(""), "")
+      assert.equal(errors.join(""), json ? "" : `${data.error}\n`)
+    }
+  })
+}

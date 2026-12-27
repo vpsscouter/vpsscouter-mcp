@@ -1,6 +1,6 @@
 # `@vpsscouter/mcp`
 
-Zero-dependency **Model Context Protocol (MCP) stdio bridge and CLI** for **[VPS Scouter](https://vpsscouter.com)** — live VPS hosting prices and specs from **40+ providers** (530+ plans including Hetzner, OVHcloud, netcup, DigitalOcean, Vultr, Linode, Contabo, Hostinger, Scaleway, UpCloud, Oracle Cloud, RackNerd, and more), scraped weekly from each provider's own pricing page.
+Zero-dependency **Model Context Protocol (MCP) stdio server and CLI** for **[VPS Scouter](https://vpsscouter.com)** — live VPS hosting prices and specs from **40+ providers** (530+ plans including Hetzner, OVHcloud, netcup, DigitalOcean, Vultr, Linode, Contabo, Hostinger, Scaleway, UpCloud, Oracle Cloud, RackNerd, and more), scraped weekly from each provider's own pricing page.
 
 - **No API key or sign-up required**
 - **Zero runtime dependencies** (Node.js 20+)
@@ -10,7 +10,22 @@ Zero-dependency **Model Context Protocol (MCP) stdio bridge and CLI** for **[VPS
 
 ## Use as an MCP Server
 
-### Option 1: Remote Streamable HTTP (recommended for modern clients)
+### Option 1: `npx` stdio server (for Claude Desktop, Cursor, Windsurf, Cline & stdio-only clients)
+
+```json
+{
+  "mcpServers": {
+    "vps-scouter": {
+      "command": "npx",
+      "args": ["-y", "@vpsscouter/mcp"]
+    }
+  }
+}
+```
+
+From the package directory, `node bin/cli.mjs` starts the same server. Initialization and discovery work offline. Tool calls validate inputs locally and use read-only GET requests to the [public REST API](https://vpsscouter.com/developers). The CLI uses these handlers too. Leave `VPSSCOUTER_MCP_URL` unset unless you want to forward requests to a specific hosted MCP endpoint.
+
+### Option 2: Remote Streamable HTTP
 
 If your client supports remote HTTP MCP servers directly, connect straight to:
 
@@ -22,19 +37,6 @@ https://vpsscouter.com/mcp
 
 ```bash
 claude mcp add --transport http vps-scouter https://vpsscouter.com/mcp
-```
-
-### Option 2: `npx` stdio bridge (for Claude Desktop, Cursor, Windsurf, Cline & stdio-only clients)
-
-```json
-{
-  "mcpServers": {
-    "vps-scouter": {
-      "command": "npx",
-      "args": ["-y", "@vpsscouter/mcp"]
-    }
-  }
-}
 ```
 
 ### Read-only MCP tools
