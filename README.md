@@ -1,5 +1,7 @@
 # VPS Scouter MCP
 
+[![vpsscouter/vpsscouter-mcp MCP server](https://glama.ai/mcp/servers/vpsscouter/vpsscouter-mcp/badges/score.svg)](https://glama.ai/mcp/servers/vpsscouter/vpsscouter-mcp)
+
 Compare VPS hosting plans by price, specs, and server location. See renewal rates and find a plan that fits your budget.
 
 ## Run the local stdio server
