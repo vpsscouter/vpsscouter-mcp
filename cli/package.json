@@ -1,6 +1,6 @@
 {
   "name": "@vpsscouter/cli",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Find and compare live VPS prices, renewal costs and price changes from your terminal.",
   "type": "module",
   "license": "MIT",
