@@ -120,3 +120,5 @@ Check the source date before comparing prices. The [CSV and JSON mirror](https:/
 - [VPS Scouter CLI docs](https://vpsscouter.com/cli)
 - [Managed VPS hosting compared](https://vpsscouter.com/managed-vps)
 - [Open VPS price data (CSV & JSON)](https://vpsscouter.com/data)
+
+The public price change feed covers up to 90 days. The full historical archive, original policy notes and evidence collections are excluded from the open list-price dataset. Earlier releases keep their original licenses. See [VPS Scouter data](https://vpsscouter.com/data).

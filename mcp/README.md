@@ -99,4 +99,6 @@ npx -y @vpsscouter/mcp index
 
 ## License
 
-Package code: MIT. Underlying VPS price data returned by `vpsscouter.com`: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Package code: MIT. Current VPS list prices from `vpsscouter.com`: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+The public price change feed covers up to 90 days. The full historical archive, original policy notes and evidence collections are excluded from the open list-price dataset. Earlier releases keep their original licenses. See [VPS Scouter data](https://vpsscouter.com/data).
