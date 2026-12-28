@@ -100,6 +100,6 @@ See the [MCP documentation](https://vpsscouter.com/mcp-server) for supported too
 
 ## License
 
-Package code is licensed under [MIT](LICENSE). Current VPS list prices from `vpsscouter.com` is available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Package code is licensed under [MIT](LICENSE). Current VPS list prices from `vpsscouter.com` are available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 The public price change feed covers up to 90 days. The full historical archive, original policy notes and evidence collections are excluded from the open list-price dataset. Earlier releases keep their original licenses. See [VPS Scouter data](https://vpsscouter.com/data).
